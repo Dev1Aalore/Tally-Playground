@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 const APP_URL = (
   process.argv[2] ||
   process.env.APP_URL ||
-  'https://tallyplayground.vercel.app'
+  'https://tally-playground-vi3a.onrender.com'
 ).replace(/\/+$/, '')
 const TALLY_URL = process.env.TALLY_URL || 'http://127.0.0.1:9000'
 const POLL_INTERVAL = Number(process.env.POLL_INTERVAL) || 3000
