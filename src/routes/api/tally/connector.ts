@@ -49,7 +49,7 @@ export const Route = createFileRoute('/api/tally/connector')({
 
           switch (body.action) {
             case 'heartbeat': {
-              const status = recordConnectorHeartbeat({
+              const status = await recordConnectorHeartbeat({
                 tallyConnected: Boolean(body.tallyConnected),
                 lastError: typeof body.lastError === 'string' ? body.lastError : '',
               })
@@ -57,7 +57,7 @@ export const Route = createFileRoute('/api/tally/connector')({
             }
 
             case 'claim': {
-              const job = claimNextPendingJob()
+              const job = await claimNextPendingJob()
               return Response.json({ ok: true, job })
             }
 
@@ -68,7 +68,7 @@ export const Route = createFileRoute('/api/tally/connector')({
               if (typeof body.rawXml !== 'string') {
                 return Response.json({ ok: false, error: 'Missing rawXml string.' }, { status: 400 })
               }
-              const outcome = completeJob(body.jobId, body.rawXml)
+              const outcome = await completeJob(body.jobId, body.rawXml)
               if (!outcome.found) {
                 return Response.json(
                   { ok: false, error: 'Job not found (server may have restarted).' },
@@ -82,7 +82,7 @@ export const Route = createFileRoute('/api/tally/connector')({
               if (!body.jobId || typeof body.jobId !== 'string') {
                 return Response.json({ ok: false, error: 'Missing jobId.' }, { status: 400 })
               }
-              const outcome = failJob(
+              const outcome = await failJob(
                 body.jobId,
                 typeof body.error === 'string' ? body.error : 'Connector reported failure.',
                 Boolean(body.unknown),

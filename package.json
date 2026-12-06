@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "build:vercel": "vite build && node scripts/build-vercel.mjs",
     "start": "node server.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/tally.test.mjs"

@@ -2,7 +2,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // Simple configuration — pass URL as CLI arg, set APP_URL env var, or edit default below.
-const APP_URL = (process.argv[2] || process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '')
+const APP_URL = (
+  process.argv[2] ||
+  process.env.APP_URL ||
+  'https://tallyplayground.vercel.app'
+).replace(/\/+$/, '')
 const TALLY_URL = process.env.TALLY_URL || 'http://127.0.0.1:9000'
 const POLL_INTERVAL = Number(process.env.POLL_INTERVAL) || 3000
 

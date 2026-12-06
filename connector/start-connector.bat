@@ -2,8 +2,8 @@
 setlocal
 title Tally Playground Local Connector
 
-REM Edit APP_URL to your hosted website URL when testing online (e.g. https://your-app.onrender.com)
-if "%APP_URL%"=="" set APP_URL=http://localhost:3000
+REM Default points to your hosted production app (override by setting APP_URL before running)
+if "%APP_URL%"=="" set APP_URL=https://tallyplayground.vercel.app
 if "%TALLY_URL%"=="" set TALLY_URL=http://127.0.0.1:9000
 if "%POLL_INTERVAL%"=="" set POLL_INTERVAL=3000
 

@@ -39,7 +39,7 @@ export interface JobStatusResponse {
 export const createTallyJob = createServerFn({ method: 'POST' })
   .validator((input: CreateJobInput) => input)
   .handler(async ({ data }): Promise<CreateJobResponse> => {
-    const { job, deduplicated } = enqueueJob({
+    const { job, deduplicated } = await enqueueJob({
       operation: data.operation,
       company: data.company,
       payload: data.payload,
@@ -58,7 +58,7 @@ export const createTallyJob = createServerFn({ method: 'POST' })
 export const getTallyJobStatus = createServerFn({ method: 'GET' })
   .validator((input: { jobId: string }) => input)
   .handler(async ({ data }): Promise<JobStatusResponse> => {
-    const job = getJob(data.jobId)
+    const job = await getJob(data.jobId)
     if (!job) {
       return {
         found: false,

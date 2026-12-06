@@ -105,42 +105,43 @@ Or double-click `connector/start-connector.bat`.
 
 ---
 
-## 4. Deploy Online (Single Long-Running Node.js Server)
+## 4. Deploy Online (Vercel, Render, or Railway)
 
-Because temporary jobs live in server memory (`Map`), **do not** deploy this PoC on serverless functions or multi-instance autoscaling. Deploy as a **single Node.js process** on **Render**, **Railway**, or a **VPS** with automatic HTTPS.
+### Option A: Deploy to Vercel (Ready Out of the Box)
 
-### Option A: Deploy to Render (Recommended — Single Web Service)
+`vercel.json` and `scripts/build-vercel.mjs` emit a complete **Vercel Build Output API v3** bundle (`.vercel/output`) with zero extra dependencies.
 
-1. Push `tally-playground` to a Git repository (GitHub / GitLab).
-2. In Render Dashboard, click **New + → Web Service** and connect your repository.
-3. Configure the service:
-   - **Root Directory:** `tally-playground` (if inside a parent repo)
+1. Push your repo to GitHub (`git add . && git commit -m "Enable Vercel production" && git push`).
+2. Import the repo in Vercel — Vercel automatically reads `vercel.json` (`npm run build:vercel`).
+3. **Recommended for 100% reliable serverless queue on Vercel (Supabase):**
+   - Run [supabase-schema.sql](supabase-schema.sql) once in your **Supabase SQL Editor**.
+   - In **Vercel → Project Settings → Environment Variables**, add:
+     - `SUPABASE_URL` = your Supabase project URL (`https://xxxx.supabase.co`)
+     - `SUPABASE_SERVICE_ROLE_KEY` = your Supabase `service_role` key (server-only — never prefix with `VITE_`)
+   - Redeploy so Vercel loads the new env vars.
+   - *(Without those two env vars, the app still runs on Vercel using the in-memory queue, though serverless cold starts/multiple instances can reset or split in-memory state.)*
+
+### Option B: Deploy to Render or Railway (Single Node.js Server, Zero Database)
+
+Because temporary jobs live in server memory (`Map`) when Supabase env vars are omitted, you can also deploy as a **single Node.js process** on **Render**, **Railway**, or a **VPS** with automatic HTTPS:
+
+1. In Render Dashboard, click **New + → Web Service** and connect your GitHub repository.
+2. Configure:
    - **Runtime:** `Node`
    - **Build Command:** `npm install && npm run build`
    - **Start Command:** `npm run start`
    - **Instance Count:** `1` (do **not** enable autoscaling)
-   - **Environment Variables:**
-     - `NODE_ENV=production`
-     - `HOST=0.0.0.0` (`server.mjs` automatically binds to `process.env.PORT` provided by Render)
-4. Click **Deploy Web Service** and note your HTTPS URL, e.g. `https://tally-playground.onrender.com`.
+3. Click **Deploy Web Service**.
 
-### Option B: Connect the Local PC Connector to Your Hosted URL
+### Connect Your Local Windows PC Connector to Your Hosted URL
 
-Either edit `APP_URL` at the top of `connector/tally-connector.mjs` / `connector/start-connector.bat`, or run in PowerShell on the Windows PC where TallyPrime is open:
+Once deployed, run on the Windows PC where TallyPrime is open:
 
 ```powershell
-$env:APP_URL = "https://tally-playground.onrender.com"
-node connector/tally-connector.mjs
+node connector/tally-connector.mjs https://your-hosted-url.vercel.app
 ```
 
-Or in Command Prompt (`cmd.exe`):
-
-```cmd
-set APP_URL=https://tally-playground.onrender.com
-node connector\tally-connector.mjs
-```
-
-Open `https://tally-playground.onrender.com` from any browser — the local connector polls outbound over HTTPS, claims jobs, talks to `http://127.0.0.1:9000`, and returns real Tally XML responses.
+*(Works identically with Render/Railway URLs — e.g. `node connector/tally-connector.mjs https://tally-playground.onrender.com`.)*
 
 ---
 

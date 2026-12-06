@@ -235,6 +235,8 @@ export interface ConnectorStatusSnapshot {
   tallyConnected: boolean
   lastTallyConnectedAt: number
   lastError: string
+  storageMode?: 'memory' | 'supabase'
+  serverlessMemoryWarning?: boolean
 }
 
 function requireNonEmptyString(val: unknown, label: string, maxLen = 250): string {

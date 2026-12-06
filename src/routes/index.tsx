@@ -886,6 +886,18 @@ function TallyPlaygroundPage() {
       {/* Main Content */}
       <main className="main">
         <div className="container">
+          {/* Vercel serverless memory warning if Supabase env vars not configured */}
+          {conn.serverlessMemoryWarning && (
+            <div className="alert alert-info">
+              <span>
+                Running on Vercel with in-memory queue. For reliable serverless production across
+                cold starts, run <code>supabase-schema.sql</code> in Supabase and add{' '}
+                <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel
+                Environment Variables.
+              </span>
+            </div>
+          )}
+
           {/* Connection troubleshooting notice when offline or Tally disconnected */}
           {(!conn.online || !conn.tallyConnected) && conn.lastError && (
             <div className="alert alert-warn">

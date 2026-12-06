@@ -249,18 +249,21 @@ describe('Safe XML response parser & Tally result verification', () => {
 })
 
 describe('In-memory job queue safeguards', () => {
-  it('enforces operation allowlist, deduplication, single-job claim, and unknown writes', () => {
+  it('enforces operation allowlist, deduplication, single-job claim, and unknown writes', async () => {
     queueMod.resetQueueForTests()
 
-    assert.throws(() => queueMod.enqueueJob({ operation: 'arbitrary_xml_exec' }), /Unsupported/)
+    await assert.rejects(
+      () => queueMod.enqueueJob({ operation: 'arbitrary_xml_exec' }),
+      /Unsupported/,
+    )
 
-    const first = queueMod.enqueueJob({
+    const first = await queueMod.enqueueJob({
       operation: 'create_stock_item',
       company: 'Test Co',
       payload: { name: 'Item 1', unit: 'Nos' },
       idempotencyKey: 'idem-1',
     })
-    const dup = queueMod.enqueueJob({
+    const dup = await queueMod.enqueueJob({
       operation: 'create_stock_item',
       company: 'Test Co',
       payload: { name: 'Item 1', unit: 'Nos' },
@@ -269,22 +272,22 @@ describe('In-memory job queue safeguards', () => {
     assert.equal(dup.deduplicated, true)
     assert.equal(dup.job.id, first.job.id)
 
-    queueMod.enqueueJob({
+    await queueMod.enqueueJob({
       operation: 'list_companies',
       company: '',
     })
 
-    const claimed1 = queueMod.claimNextPendingJob()
+    const claimed1 = await queueMod.claimNextPendingJob()
     assert.equal(claimed1.id, first.job.id)
     // Only one job claimed while first is processing
-    assert.equal(queueMod.claimNextPendingJob(), null)
+    assert.equal(await queueMod.claimNextPendingJob(), null)
 
     // Unknown write timeout stays 'unknown'
-    queueMod.failJob(claimed1.id, 'Timed out after sending', true)
-    assert.equal(queueMod.getJob(claimed1.id).status, 'unknown')
+    await queueMod.failJob(claimed1.id, 'Timed out after sending', true)
+    assert.equal((await queueMod.getJob(claimed1.id)).status, 'unknown')
 
     // Next pending job can now be claimed
-    const claimed2 = queueMod.claimNextPendingJob()
+    const claimed2 = await queueMod.claimNextPendingJob()
     assert.equal(claimed2.operation, 'list_companies')
   })
 })
